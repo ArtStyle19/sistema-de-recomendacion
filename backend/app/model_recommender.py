@@ -15,21 +15,21 @@ class ModelNotTrainedError(RuntimeError):
 
 class MatrixFactorizationRecommender:
     def __init__(self, data: MovieLensData) -> None:
-        self.data = data
-        self.trained = False
-        self.training = False
+        self.data = data # referencia al dataset cargado, que se utiliza para acceder a las calificaciones, películas y usuarios durante el entrenamiento y la generación de recomendaciones.
+        self.trained = False # indicador de si el modelo ha sido entrenado con éxito, para controlar el acceso a las funciones de predicción y recomendación.
+        self.training = False # indicador de si el modelo está actualmente en proceso de entrenamiento, para evitar solicitudes concurrentes de entrenamiento o recomendaciones mientras se entrena.
         self.metrics: dict[str, Any] = {"trained": False}
 
-        self.user_to_index: dict[int, int] = {}
-        self.index_to_user: np.ndarray | None = None
-        self.movie_to_index: dict[int, int] = {}
-        self.index_to_movie: np.ndarray | None = None
+        self.user_to_index: dict[int, int] = {} # mapeo de IDs de usuario a índices enteros utilizados internamente para acceder a los factores latentes y sesgos durante el entrenamiento y la predicción.
+        self.index_to_user: np.ndarray | None = None # arreglo que mapea índices enteros de usuario de vuelta a sus IDs originales, utilizado principalmente para generar recomendaciones con información legible.
+        self.movie_to_index: dict[int, int] = {} # mapeo de IDs de película a índices enteros utilizados internamente para acceder a los factores latentes y sesgos durante el entrenamiento y la predicción.
+        self.index_to_movie: np.ndarray | None = None # arreglo que mapea índices enteros de película de vuelta a sus IDs originales, utilizado principalmente para generar recomendaciones con información legible.
 
-        self.global_mean = 0.0
-        self.user_bias: np.ndarray | None = None
-        self.movie_bias: np.ndarray | None = None
-        self.user_factors: np.ndarray | None = None
-        self.movie_factors: np.ndarray | None = None
+        self.global_mean = 0.0 # media global de las calificaciones en el conjunto de entrenamiento, utilizada como punto de partida para las predicciones antes de ajustar con los sesgos y factores latentes.
+        self.user_bias: np.ndarray | None = None # arreglo de sesgos de usuario, que representa la tendencia de cada usuario a calificar por encima o por debajo de la media global, aprendido durante el entrenamiento.
+        self.movie_bias: np.ndarray | None = None # arreglo de sesgos de película, que representa la tendencia de cada película a recibir calificaciones por encima o por debajo de la media global, aprendido durante el entrenamiento.
+        self.user_factors: np.ndarray | None = None # arreglo de factores latentes de usuario, que representan las características ocultas de cada usuario, aprendidas durante el entrenamiento.
+        self.movie_factors: np.ndarray | None = None # arreglo de factores latentes de película, que representan las características ocultas de cada película, aprendidas durante el entrenamiento.
 
     @staticmethod
     def _clip(values: np.ndarray | float) -> np.ndarray | float:
@@ -37,12 +37,12 @@ class MatrixFactorizationRecommender:
 
     def train(
         self,
-        n_factors: int = 32,
+        n_factors: int = 32, # cantidad de dimensiones ocultas que el modelo usará para representar usuarios y películas.
         n_epochs: int = 15,
         learning_rate: float = 0.01,
-        regularization: float = 0.05,
-        test_size: float = 0.2,
-        random_state: int = 42,
+        regularization: float = 0.05, # coeficiente de regularización para evitar sobreajuste penalizando grandes valores en los factores latentes y sesgos.
+        test_size: float = 0.2, # proporción del conjunto de datos que se reservará para evaluar el rendimiento del modelo después del entrenamiento.
+        random_state: int = 42, 
     ) -> dict[str, Any]:
         if self.data.ratings is None:
             raise RuntimeError("El dataset debe estar cargado antes de entrenar el modelo.")
@@ -84,6 +84,7 @@ class MatrixFactorizationRecommender:
             self.user_factors = rng.normal(0, 0.08, size=(n_users, n_factors)).astype(np.float64)
             self.movie_factors = rng.normal(0, 0.08, size=(n_movies, n_factors)).astype(np.float64)
 
+            # El entrenamiento se realiza mediante descenso de gradiente estocástico, iterando sobre las calificaciones de entrenamiento en un orden aleatorio cada época para actualizar los sesgos y factores latentes basados en el error de predicción.
             train_order = np.arange(len(train_ratings), dtype=np.int32)
             for _epoch in range(n_epochs):
                 rng.shuffle(train_order)
@@ -118,8 +119,8 @@ class MatrixFactorizationRecommender:
             self.trained = True
             predictions = self._predict_indices(test_users, test_movies)
             errors = test_ratings - predictions
-            rmse = float(np.sqrt(np.mean(errors**2)))
-            mae = float(np.mean(np.abs(errors)))
+            rmse = float(np.sqrt(np.mean(errors**2))) # raíz del error cuadrático medio, que penaliza más los errores grandes.
+            mae = float(np.mean(np.abs(errors))) # error absoluto medio, que da una medida más interpretable del error promedio sin penalizar excesivamente los errores grandes.
             elapsed = time.perf_counter() - start
 
             self.metrics = {
@@ -155,10 +156,12 @@ class MatrixFactorizationRecommender:
         assert self.movie_bias is not None
         assert self.user_factors is not None
         assert self.movie_factors is not None
+
+        # La predicción se calcula sumando la media global, los sesgos de usuario y película correspondientes, y el producto punto de los factores latentes de usuario y película para cada par de índices dado, lo que representa la interacción aprendida entre las características ocultas de usuarios y películas.
         predictions = (
-            self.global_mean
-            + self.user_bias[user_indices]
-            + self.movie_bias[movie_indices]
+            self.global_mean # media global de las calificaciones, que sirve como punto de partida para la predicción antes de ajustar con los sesgos y factores latentes.
+            + self.user_bias[user_indices] # sesgo de usuario para cada índice de usuario dado, que ajusta la predicción según la tendencia del usuario a calificar por encima o por debajo de la media global.
+            + self.movie_bias[movie_indices] # sesgo de película para cada índice de película dado, que ajusta la predicción según la tendencia de la película a recibir calificaciones por encima o por debajo de la media global.
             + np.sum(self.user_factors[user_indices] * self.movie_factors[movie_indices], axis=1)
         )
         return self._clip(predictions)  # type: ignore[return-value]
@@ -169,6 +172,8 @@ class MatrixFactorizationRecommender:
             raise KeyError(f"No existe el usuario {user_id} en el modelo.")
         if movie_id not in self.movie_to_index:
             raise KeyError(f"No existe la pelicula {movie_id} en el modelo.")
+        
+        # La predicción para un par específico de usuario y película se obtiene mapeando los IDs a sus índices correspondientes, luego utilizando la función de predicción de índices para calcular la calificación predicha, que se redondea a 4 decimales para mayor legibilidad.
         prediction = self._predict_indices(
             np.array([self.user_to_index[user_id]], dtype=np.int32),
             np.array([self.movie_to_index[movie_id]], dtype=np.int32),
