@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 96%;
+    --card: 222 45% 8%;
+    --card-foreground: 210 40% 96%;
+    --popover: 224 45% 8%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 178 76% 48%;
+    --primary-foreground: 222 47% 7%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 14%;
+    --muted-foreground: 215 20% 72%;
+    --accent: 43 95% 58%;
+    --accent-foreground: 222 47% 7%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 18%;
+    --input: 217 33% 18%;
+    --ring: 178 76% 48%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+  }
+}
+
+@layer utilities {
+  .dashboard-grid {
+    background-image:
+      linear-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  .glass-panel {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.58));
+    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
+    backdrop-filter: blur(18px);
+  }
+
+  .metric-glow {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 60px rgba(45, 212, 191, 0.14);
+  }
+}
