@@ -1,60 +1,207 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
-    --card: 222 45% 8%;
-    --card-foreground: 210 40% 96%;
-    --popover: 224 45% 8%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 178 76% 48%;
-    --primary-foreground: 222 47% 7%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 72%;
-    --accent: 43 95% 58%;
-    --accent-foreground: 222 47% 7%;
+    --background: 240 30% 6%;
+    --foreground: 210 40% 98%;
+    --card: 240 25% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 240 25% 7%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 250 85% 65%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 240 20% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 240 15% 12%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 32 95% 55%;
+    --accent-foreground: 240 30% 6%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 178 76% 48%;
+    --border: 240 15% 16%;
+    --input: 240 15% 16%;
+    --ring: 250 85% 65%;
     --radius: 1rem;
   }
 
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
 
-  html {
-    scroll-behavior: smooth;
-  }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  html, body { overscroll-behavior: none; }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+    @apply text-foreground antialiased;
+    font-family: "Fira Sans", system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Fira Sans", system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .mono, .tabular-nums {
+    font-family: "Fira Code", ui-monospace, monospace;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(240 15% 20%); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(240 15% 28%); }
+  ::selection { background: hsl(250 85% 65% / 0.3); color: white; }
+}
+
+@layer components {
+  /* ===== GLASS CARD ===== */
+  .glass {
+    border-radius: 1.25rem;
+    background: rgba(255 255 255 / 0.025);
+    backdrop-filter: blur(28px) saturate(140%);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    border: 1px solid rgba(255 255 255 / 0.07);
+    box-shadow:
+      0 4px 24px rgba(0 0 0 / 0.2),
+      inset 0 1px 0 rgba(255 255 255 / 0.04);
+    transition: border-color 250ms ease, box-shadow 250ms ease;
+  }
+
+  .glass:hover {
+    border-color: rgba(255 255 255 / 0.11);
+    box-shadow:
+      0 4px 32px rgba(0 0 0 / 0.28),
+      inset 0 1px 0 rgba(255 255 255 / 0.06);
+  }
+
+  /* Stronger glass for cards that need more presence */
+  .glass-strong {
+    border-radius: 1.25rem;
+    background: rgba(255 255 255 / 0.04);
+    backdrop-filter: blur(32px) saturate(150%);
+    -webkit-backdrop-filter: blur(32px) saturate(150%);
+    border: 1px solid rgba(255 255 255 / 0.09);
+    box-shadow:
+      0 4px 24px rgba(0 0 0 / 0.25),
+      inset 0 1px 0 rgba(255 255 255 / 0.06);
+  }
+
+  /* Glass with purple accent border */
+  .glass-accent {
+    border-radius: 1.25rem;
+    background: rgba(139 92 246 / 0.04);
+    backdrop-filter: blur(28px) saturate(140%);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    border: 1px solid rgba(139 92 246 / 0.18);
+    box-shadow:
+      0 4px 24px rgba(139 92 246 / 0.06),
+      inset 0 1px 0 rgba(255 255 255 / 0.04);
+  }
+
+  /* ===== SIDEBAR ===== */
+  .glass-sidebar {
+    background: rgba(12 10 40 / 0.7);
+    backdrop-filter: blur(36px) saturate(160%);
+    -webkit-backdrop-filter: blur(36px) saturate(160%);
+    border-right: 1px solid rgba(255 255 255 / 0.06);
+    box-shadow: 2px 0 40px rgba(0 0 0 / 0.3);
+  }
+
+  /* ===== METRIC TILE ===== */
+  .metric-tile {
+    border-radius: 1rem;
+    background: rgba(255 255 255 / 0.025);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255 255 255 / 0.06);
+    box-shadow: 0 2px 16px rgba(0 0 0 / 0.15);
+  }
+
+  /* ===== NAV LINK ===== */
+  .nav-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200;
+    color: hsl(215 20% 62%);
+  }
+  .nav-link:hover {
+    color: hsl(210 40% 98%);
+    background: rgba(255 255 255 / 0.05);
+  }
+  .nav-link.active {
+    color: hsl(250 85% 75%);
+    background: rgba(139 92 246 / 0.1);
+    border: 1px solid rgba(139 92 246 / 0.2);
+  }
+
+  /* ===== TABLE ROW ===== */
+  .row-glass {
+    transition: background 150ms ease;
+  }
+  .row-glass:hover {
+    background: rgba(255 255 255 / 0.03) !important;
+  }
+
+  /* ===== BADGE ACCENT ===== */
+  .badge-glass {
+    border-radius: 9999px;
+    background: rgba(255 255 255 / 0.04);
+    border: 1px solid rgba(255 255 255 / 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 }
 
 @layer utilities {
-  .dashboard-grid {
-    background-image:
-      linear-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
-    background-size: 42px 42px;
+  /* Text gradients */
+  .text-glow-purple {
+    background: linear-gradient(135deg, #a78bfa, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-glow-amber {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-glow-cyan {
+    background: linear-gradient(135deg, #22d3ee, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  .glass-panel {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.58));
-    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
-    backdrop-filter: blur(18px);
+  /* Orb/blobs that go behind glass cards */
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .metric-glow {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 60px rgba(45, 212, 191, 0.14);
+  /* Section heading decoration */
+  .section-heading {
+    @apply flex items-center gap-3;
   }
+  .section-heading-icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl;
+  }
+
+  /* Noise texture overlay */
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
 }
